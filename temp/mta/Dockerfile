@@ -5,6 +5,8 @@ ENV   DEBIAN_FRONTEND noninteractive
 ## add container user
 RUN   useradd -m -d /home/container -s /bin/bash container
 
+RUN echo "deb http://archive.ubuntu.com/ubuntu noble-backports main restricted universe multiverse" | sudo tee /etc/apt/sources.list.d/noble-backports.list
+
 ## update base packages
 RUN   apt update \
         &&   apt upgrade -y

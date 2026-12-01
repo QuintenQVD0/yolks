@@ -1,5 +1,7 @@
 FROM        --platform=$TARGETOS/$TARGETARCH eclipse-temurin:21-jdk-noble
 
+RUN echo "deb http://archive.ubuntu.com/ubuntu focal-backports main restricted universe multiverse" | tee /etc/apt/sources.list.d/focal-backports.list
+
 RUN         apt update -y \
             && apt install -y \
                 curl \
