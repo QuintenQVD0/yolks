@@ -8,6 +8,8 @@ RUN          ln -s /home/container/ /nonexistent
 
 ENV          USER=container HOME=/home/container
 
+RUN          echo "deb http://deb.debian.org/debian bookworm-backports main contrib non-free non-free-firmware" | tee /etc/apt/sources.list.d/bookworm-backports.list
+
 ## Update base packages
 RUN          apt update \
              && apt upgrade -y

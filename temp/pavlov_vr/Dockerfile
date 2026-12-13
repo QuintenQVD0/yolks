@@ -7,6 +7,8 @@ LABEL       org.opencontainers.image.licenses=MIT
 
 ENV         DEBIAN_FRONTEND=noninteractive
 
+RUN echo "deb http://archive.ubuntu.com/ubuntu jammy-backports main restricted universe multiverse" |  tee /etc/apt/sources.list.d/jammy-backports.list
+
 RUN         dpkg --add-architecture i386 \
 			&& apt update \
 			&& apt upgrade -y \
