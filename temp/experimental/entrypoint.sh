@@ -66,7 +66,7 @@ start_vnc() {
     fi
 
     /usr/bin/vncserver -geometry 1920x1080 -rfbport 5900 -name "$name" -rfbauth /home/container/.vnc/passwd -localhost
-	sleep 5
+	for i in {1..20}; do (echo >/dev/tcp/localhost/5900) 2>/dev/null && break; sleep 0.5;
     /usr/bin/websockify -D --web /usr/share/novnc "${VNC_PORT}" --log-file "/home/container/.vnc/websockify.txt" localhost:5900
 }
 
@@ -107,10 +107,16 @@ epic_login() {
 
 epic_check_ownership() {
     local game="Farming Simulator ${FS_VERSION}"
+    local library
 
     cecho info "Checking Epic Games ownership..."
 
-    if legendary list | grep -Fq "${game}"; then
+    if ! library=$(legendary list 2>/dev/null); then
+        cecho error "Could not retrieve the Epic Games library (is legendary logged in?)"
+        return 1
+    fi
+
+    if grep -Fq "${game}" <<< "${library}"; then
         cecho success "This Epic Games account owns ${game}."
         return 0
     fi
@@ -194,7 +200,7 @@ if [[ "${FS_VERSION}" != "22" && "${FS_VERSION}" != "25" ]]; then
   FS_VERSION="25"
   cecho warning "FS_VERSION was invalid so defaulted to 25"
 else
-  cecho info "FS_VERSION is to Farming Simulator 20${FS_VERSION}"
+  cecho info "FS_VERSION is set to Farming Simulator 20${FS_VERSION}"
 fi
 
 # apply the new openbox config
@@ -238,6 +244,14 @@ export BROWSER=/usr/bin/firefox
 # Handle various progression states
 if [ "${PROGRESSION}" == "INSTALL_SERVER" ]; then
     start_vnc "Installing"
+
+    if [[ ! -d /fs ]]; then
+        cecho error "/fs does not exist. The installer mount is missing."
+        exit 1
+    elif [[ ! -r /fs || ! -x /fs ]]; then
+        cecho error "/fs exists but is not readable. Check the mount permissions."
+        exit 1
+    fi
 
     cecho info "Files that are in the mount:"
     ls -la /fs
@@ -329,9 +343,7 @@ elif [[ "${PROGRESSION}" == "RUN_EPIC" ]] && [[ -f "/home/container/.vnc/passwd"
 else
     # Unrecognized progression state
     cecho error "Error: The PROGRESSION variable is set to an unknown value."
-    STARTCMD="sleep 50"
     exit 1
-
 fi
 
 cecho bold "Starting with command: ${STARTCMD}"
