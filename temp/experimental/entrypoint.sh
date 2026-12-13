@@ -66,7 +66,7 @@ start_vnc() {
     fi
 
     /usr/bin/vncserver -geometry 1920x1080 -rfbport 5900 -name "$name" -rfbauth /home/container/.vnc/passwd -localhost
-	for i in {1..20}; do (echo >/dev/tcp/localhost/5900) 2>/dev/null && break; sleep 0.5;
+    for i in {1..20}; do (echo >/dev/tcp/localhost/5900) 2>/dev/null && break; sleep 0.5; done
     /usr/bin/websockify -D --web /usr/share/novnc "${VNC_PORT}" --log-file "/home/container/.vnc/websockify.txt" localhost:5900
 }
 
